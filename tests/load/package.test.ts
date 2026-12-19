@@ -13,7 +13,11 @@ type LoadResult = {
 	errors: Array<{ path: string; error: string }>;
 	extensions: Array<{
 		path: string;
-		tools: Map<string, { definition: { execute: (id: string, params: Record<string, unknown>, signal?: AbortSignal) => Promise<unknown> } }>;
+		tools: Map<string, { definition: {
+			promptSnippet: string;
+			promptGuidelines: string[];
+			execute: (id: string, params: Record<string, unknown>, signal?: AbortSignal) => Promise<unknown>;
+		} }>;
 		handlers: Map<string, unknown>;
 	}>;
 };
@@ -67,6 +71,13 @@ test("package manifest factory-loads web-access tools and signals errors by thro
 	assert.equal(result.extensions.length, 1);
 	const tools = result.extensions[0].tools;
 	assert.deepEqual([...tools.keys()], ["web_search", "fetch_content", "get_search_content"]);
+	for (const [name, { definition }] of tools) {
+		// Pi prefixes snippets with the tool name, but renders rules without a prefix.
+		assert.ok(!definition.promptSnippet.includes(name));
+		assert.equal(definition.promptGuidelines.length, 1);
+		assert.ok(definition.promptGuidelines[0].includes(name));
+		assert.equal(definition.promptGuidelines[0].includes("responseId"), name === "get_search_content");
+	}
 	await assert.rejects(tools.get("web_search")!.definition.execute("test", {}), /No query provided/);
 	await assert.rejects(tools.get("fetch_content")!.definition.execute("test", {}), /No URL provided/);
 	await assert.rejects(tools.get("fetch_content")!.definition.execute("test", { url: "http://127.0.0.1/" }), /Blocked internal address/);

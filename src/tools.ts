@@ -16,11 +16,8 @@ export default function webAccess(pi: Pick<ExtensionAPI, "registerTool">) {
 		label: "Web Search",
 		description:
 			"Search the web via keyless Exa MCP, with DuckDuckGo HTML fallback. Returns cited snippets. No curator UI. provider auto|exa|duckduckgo only.",
-		promptSnippet: "Use web_search for current facts. Prefer queries[] with 2-4 varied angles. Omit provider unless overriding.",
-		promptGuidelines: [
-			"Use web_search for current facts. Prefer queries[] with 2-4 varied angles over one query.",
-			"After web_search, use get_search_content with the returned responseId to page stored hits or fetched pages.",
-		],
+		promptSnippet: "Find current facts.",
+		promptGuidelines: ["Prefer web_search queries[] with 2-4 varied angles. Omit provider unless overriding."],
 		parameters: Type.Object({
 			query: Type.Optional(Type.String({ maxLength: MAX_QUERY_CHARS, description: "Single search query. For research, prefer queries[]." })),
 			queries: Type.Optional(Type.Array(Type.String({ maxLength: MAX_QUERY_CHARS }), { maxItems: MAX_QUERIES, description: "Multiple queries searched in sequence." })),
@@ -68,11 +65,8 @@ export default function webAccess(pi: Pick<ExtensionAPI, "registerTool">) {
 		label: "Fetch Content",
 		description:
 			"Fetch HTTP(S) URL(s) from this machine and extract readable markdown. mode raw returns the textual body. Local SSRF gate blocks private/loopback/link-local/special-use IPs and pins DNS to the connecting socket. No GitHub clone, video, PDF, or hosted scrapers.",
-		promptSnippet: "Use fetch_content to read a page as markdown. Use mode raw for exact textual HTTP bodies.",
-		promptGuidelines: [
-			"Use fetch_content to read public HTTP(S) pages. Do not use it for localhost or private IPs.",
-			"After fetch_content, use get_search_content with responseId to page or search the stored full text.",
-		],
+		promptSnippet: "Read pages as Markdown or raw text.",
+		promptGuidelines: ["Use fetch_content for public HTTP(S) only, never localhost or private IPs."],
 		parameters: Type.Object({
 			url: Type.Optional(Type.String({ maxLength: MAX_URL_CHARS, description: "Single URL to fetch" })),
 			urls: Type.Optional(Type.Array(Type.String({ maxLength: MAX_URL_CHARS }), { maxItems: MAX_URLS, description: "Multiple URLs (parallel)" })),
@@ -103,10 +97,8 @@ export default function webAccess(pi: Pick<ExtensionAPI, "registerTool">) {
 		name: "get_search_content",
 		label: "Get Search Content",
 		description: "Retrieve stored content from a previous web_search or fetch_content call via responseId. Cache dir ~/.pi/agent/web-access-cache; entries expire after 1 hour and are pruned on server/extension load and on store/get.",
-		promptSnippet: "Use get_search_content after web_search or fetch_content to page or findText in stored content.",
-		promptGuidelines: [
-			"Use get_search_content with a responseId from web_search or fetch_content. Use findText to locate passages. Do not combine findText with offset or limit.",
-		],
+		promptSnippet: "Page or search stored results.",
+		promptGuidelines: ["Use get_search_content with responseId from web_search or fetch_content. Never combine findText with offset or limit."],
 		parameters: Type.Object({
 			responseId: Type.String({ description: "The responseId from web_search or fetch_content" }),
 			query: Type.Optional(Type.String({ description: "Get content for this query" })),
